@@ -1,0 +1,67 @@
+# ClearDebt Platform — Progress Ledger
+
+Last updated: 14 October 2026
+
+## Current status
+
+- Current sprint: S0 — Foundation
+- Current batch: Repository Bootstrap
+- Approved hosting direction: Vercel for both standard Next.js applications; Cloudflare is optional for DNS/security.
+- Approved Supabase region: Mumbai, India.
+- Repository: private GitHub repository named `cleardebt`.
+- Local project path reported by user: `~/Desktop/CRM-Proj/cleardebt` (Git Bash on Windows).
+- Local Git branch: `main`.
+- Git remote: `origin` → `https://github.com/Mohinish-K053/cleardebt.git`.
+- `git ls-remote origin` returned no output at the last check.
+- No application code, dependencies, cloud projects, or CI workflows have been created in this project yet.
+
+## Confirmed decisions
+
+- OS/workflow: Windows, Git Bash in VS Code.
+- Installed Node.js: `v26.8.1`; npm: `11.19.0`. Keep for initial development and reassess if compatibility issues arise and before production/CI.
+- Git version reported: `2.49.0.windows.1`.
+- Monorepo layout: `apps/web`, `apps/crm`, `packages/shared`, `supabase/`, `docs/`, `.github/workflows/`.
+- Hosting direction: Vercel for both Next.js apps.
+- Supabase: separate development and production projects, Mumbai region.
+- CRM roles: Admin; combined Legal Executive & Telecaller; Advocate.
+- Paid priority leads are manually assigned by an Admin.
+- Free leads become eligible for follow-up after a configurable delay in the proposed 3–5 day range; exact value remains undecided.
+
+## Product requirements captured
+
+- Public website before CRM.
+- Public form captures customer name, mobile, email, preferred language, debt type, applicable personal-loan/credit-card amounts, total debt amount where calculable, employment status, recovery/harassment calls, issue type, WhatsApp number with “same as mobile” option, address, acceptance of Privacy Policy and Terms, and optional ₹50 priority payment or skip.
+- Severity and brief problem description are optional.
+- WhatsApp consent should be separate from Terms/Privacy acceptance and should not be bundled as mandatory consent; final UX and recording details to be decided in the form sprint.
+- Do not collect PAN, Aadhaar, or DOB on the public registration form; these are for the later staff workflow.
+- Language catalogue and launch languages remain to be decided; design should be extensible.
+- Legal copy, agreement wording, and notices require client/advocate review.
+- No guaranteed-outcome claims, fabricated testimonials/metrics, or unsupported claims such as “RBI approved” or “100% legal”.
+- Sensitive files belong in private storage with authorized access and short-lived signed URLs. Never store full Aadhaar. PAN and DOB require protection/encryption. Record consent versions/timestamps and audit sensitive access.
+- Payment confirmation must be based on verified provider webhooks, not browser redirects alone.
+
+## Not done yet
+
+- Repository bootstrap files have been packaged but have not been copied into the local repository or verified there.
+- Initial commit/push not yet verified.
+- Next.js apps have not been scaffolded.
+- Supabase development/production projects have not been created.
+- Vercel projects/deployments have not been created.
+- CI workflows have not been configured.
+
+## Open items to resolve in the relevant sprint
+
+- Exact free-lead delay within the proposed 3–5 day range.
+- Final launch language list and conditional behavior for issue/harassment questions.
+- Cloudflare DNS/security decision and exact domain/DNS plan.
+- E-sign provider selection after current pricing, sandbox, and legal requirements are checked.
+- WhatsApp approach: click-to-send `wa.me` versus Business API.
+- Email provider/free-tier suitability.
+- Hosting plan costs and production region/runtime configuration.
+- Retention/deletion policy, backups, restore tests, and legal approval.
+- Exact monthly billing lock and grace-period behavior.
+- Required legal templates and client-approved website content.
+
+## Next action
+
+Copy the approved bootstrap files into the local repository, inspect them, then stage/commit/push the initial documentation and scaffold. After that, proceed to the next approved S0 setup batch.
