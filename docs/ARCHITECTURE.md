@@ -89,3 +89,16 @@ cleardebt/
 - Detailed table schema, RLS policies, and data retention periods.
 - Final locale catalogue and launch languages.
 - Production monitoring and alerting configuration.
+
+## Development foundation status — S0
+- apps/web: Next.js App Router application for the public website.
+- apps/crm: separate Next.js App Router application for the CRM.
+- packages/shared: initial shared TypeScript package.
+- Root npm workspaces manage application dependencies and scripts.
+- Both applications passed ESLint, standalone TypeScript checks after
+  build-generated types were present, and production builds.
+- No Supabase integration, production secrets, deployment, or CI/CD was
+  configured in S0.
+- Security note: production dependency audit reported zero vulnerabilities;
+  development/lint dependency advisories remain open. Do not treat this
+  as a clean full-tree audit.

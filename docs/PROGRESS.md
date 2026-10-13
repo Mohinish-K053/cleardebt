@@ -65,3 +65,36 @@ Last updated: 14 October 2026
 ## Next action
 
 Copy the approved bootstrap files into the local repository, inspect them, then stage/commit/push the initial documentation and scaffold. After that, proceed to the next approved S0 setup batch.
+
+## S0 — Development Environment and Next.js Foundation
+Last updated: 14 October 2026
+
+### Completed
+- Configured the root npm workspace for apps/* and packages/*.
+- Scaffolded apps/web and apps/crm with Next.js 16.4.0, App Router,
+  TypeScript, Tailwind CSS, ESLint, and src/ directories.
+- Added the initial @cleardebt/shared package.
+- Installed dependencies and generated package-lock.json.
+- ESLint passed for both applications.
+- Standalone TypeScript checks passed for both applications after
+  the initial builds generated Next.js route types.
+- Production builds passed for both applications.
+- npm audit --omit=dev reported zero vulnerabilities.
+
+### Outstanding
+- npm audit reports five high-severity findings associated with the
+  development/lint dependency chain involving braces, micromatch,
+  fast-glob, @next/eslint-plugin-next, and eslint-config-next.
+- Do not use npm audit fix --force: its proposed eslint-config-next
+  downgrade is incompatible with the selected Next.js 16 setup.
+- unrs-resolver@1.12.2 is a development dependency used by
+  eslint-import-resolver-typescript and is absent from the production
+  dependency tree. Its install script has not been approved.
+- Revisit development dependency advisories and the install-script
+  warning before production/CI setup.
+- Formatting automation and CI/CD remain future work.
+
+### Next
+- Review staged changes, confirm checks, and commit S0.
+- Keep Supabase, Vercel, CI/CD, and production credentials out of scope
+  until their respective approved batches.

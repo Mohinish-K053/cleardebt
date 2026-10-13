@@ -62,3 +62,19 @@ This document records decisions explicitly approved so far. Proposed items are m
 - Never store full Aadhaar.
 - Protect PAN and DOB; log sensitive views/downloads.
 - Verify payment provider webhooks server-side.
+
+## S0 — Development foundation
+- Use npm workspaces for the monorepo.
+- Use Next.js App Router with TypeScript, Tailwind CSS, ESLint, and
+  src/ directories for both web and CRM applications.
+- Initial scaffold version observed: Next.js 16.4.0.
+- Keep the current Node.js v26 environment for development as previously
+  approved; reassess compatibility before production/CI.
+- Do not run npm audit fix --force to address the current development
+  dependency findings because its proposed Next.js ESLint configuration
+  downgrade is a breaking change.
+- Production dependency audit reported zero vulnerabilities. Development
+  dependency audit findings remain open and must be reassessed before
+  production/CI.
+- The unrs-resolver install script remains unapproved pending need and
+  compatibility review.
