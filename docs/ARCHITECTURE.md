@@ -102,3 +102,12 @@ cleardebt/
 - Security note: production dependency audit reported zero vulnerabilities;
   development/lint dependency advisories remain open. Do not treat this
   as a clean full-tree audit.
+
+## Application Foundation
+
+- `apps/web`: public-facing ClearDebt website.
+- `apps/crm`: internal CRM application foundation.
+- `packages/shared`: local workspace package for shared brand constants, types, and future reusable utilities.
+- Both applications use Next.js App Router, TypeScript, and Tailwind CSS.
+- The CRM foundation screen is not production-ready for real customer data until authentication, authorization, server-side access checks, and audit controls are implemented.
+- Shared package consumption is configured through each app's `transpilePackages` setting.

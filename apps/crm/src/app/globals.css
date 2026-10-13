@@ -1,26 +1,119 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f6f9;
+  --surface: #ffffff;
+  --foreground: #172338;
+  --muted: #68758a;
+  --brand: #176b59;
+  --border: #e0e6ed;
+  --soft: #e8f4ef;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  line-height: 1.55;
+}
+
+.crm-shell {
+  min-height: 100vh;
+}
+
+.crm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.crm-brand {
+  color: var(--brand);
+  font-size: 1.2rem;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.crm-label {
+  padding: 5px 10px;
+  color: var(--brand);
+  background: var(--soft);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.crm-main {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 56px 0;
+}
+
+.crm-main h1 {
+  margin: 8px 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.055em;
+}
+
+.crm-intro {
+  max-width: 680px;
+  color: var(--muted);
+}
+
+.crm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 32px;
+}
+
+.crm-card {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.crm-card h2 {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+
+.crm-card p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.crm-note {
+  margin-top: 28px;
+  padding: 16px 18px;
+  background: #fff8e8;
+  border: 1px solid #f0dfb8;
+  border-radius: 12px;
+  color: #6d541e;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .crm-header {
+    padding: 18px 24px;
+  }
+
+  .crm-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .crm-main {
+    padding-top: 36px;
+  }
 }

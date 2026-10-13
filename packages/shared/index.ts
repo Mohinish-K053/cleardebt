@@ -1,5 +1,11 @@
-/**
- * Shared ClearDebt types and utilities will be added here as the
- * website and CRM requirements are implemented.
- */
-export {};
+export const BRAND_NAME = "ClearDebt";
+
+export const BRAND_DESCRIPTION =
+  "Debt advisory and settlement support.";
+
+export type AppLanguageCode = string;
+
+export interface NavigationItem {
+  label: string;
+  href: string;
+}

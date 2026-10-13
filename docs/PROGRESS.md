@@ -98,3 +98,18 @@ Last updated: 14 October 2026
 - Review staged changes, confirm checks, and commit S0.
 - Keep Supabase, Vercel, CI/CD, and production credentials out of scope
   until their respective approved batches.
+
+## S1 — Shared UI and Application Foundations
+
+Status: implementation complete; final staged review pending.
+
+- Added the `@cleardebt/shared` workspace package with initial brand constants and shared types.
+- Linked the shared package to both the public website and CRM applications.
+- Configured both Next.js apps to transpile the shared workspace package.
+- Replaced the public website starter screen with an initial ClearDebt informational landing page and responsive brand styling.
+- Replaced the CRM starter screen with an internal foundation screen and responsive styling.
+- Set application metadata and configured the CRM metadata to discourage indexing.
+- Removed default starter assets.
+- Verification passed: lint, TypeScript checks, production builds for both apps, and `git diff --check`.
+- Security/dependency note: the development dependency audit findings and `unrs-resolver` install-script warning remain unresolved; no forced dependency downgrade or script approval was performed.
+- Next: inspect the staged diff, then commit and push S1 after review.

@@ -78,3 +78,11 @@ This document records decisions explicitly approved so far. Proposed items are m
   production/CI.
 - The unrs-resolver install script remains unapproved pending need and
   compatibility review.
+
+## S1 Foundation Decisions
+
+- Both Next.js applications consume the local `@cleardebt/shared` workspace package.
+- Shared package exports are currently minimal and will expand as common types and utilities are defined.
+- The CRM foundation page is explicitly an internal placeholder, not an authenticated or access-controlled CRM.
+- CRM pages should discourage search indexing; this metadata setting is not a substitute for access control.
+- Development dependency audit findings and the `unrs-resolver` install-script warning are documented for follow-up. Do not use a forced downgrade or approve install scripts without reviewing compatibility and provenance.
