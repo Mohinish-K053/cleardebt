@@ -111,3 +111,52 @@ cleardebt/
 - Both applications use Next.js App Router, TypeScript, and Tailwind CSS.
 - The CRM foundation screen is not production-ready for real customer data until authentication, authorization, server-side access checks, and audit controls are implemented.
 - Shared package consumption is configured through each app's `transpilePackages` setting.
+
+## Environment Configuration (S2A)
+
+### Environment separation
+- Maintain separate Supabase projects for development and production.
+- Use development credentials locally and production credentials only
+  in the production deployment environment.
+- Do not copy production customer data into development.
+- Configure environment variables separately for the Vercel website
+  project and the Vercel CRM project, scoped to the appropriate
+  Development, Preview, and Production environments.
+- Keep provider credentials scoped to the app and environment that
+  actually requires them.
+
+### Local Next.js environment files
+- The root `.env.example` is a reference template; it is not
+  automatically loaded by either Next.js app.
+- Create `apps/web/.env.local` for variables needed by the public website.
+- Create `apps/crm/.env.local` for variables needed by the CRM.
+- Copy only the necessary variables into each file; do not blindly
+  duplicate every server credential into both apps.
+- Local `.env.local` files must remain untracked by Git.
+- Restart the relevant development server after changing environment
+  variables.
+
+### Supabase key boundaries
+- The Supabase project URL and publishable key (or legacy anon key)
+  may be used in browser code, provided database access is protected
+  by reviewed Row Level Security (RLS) policies.
+- A publishable key does not authorize users to access records by
+  itself; authentication, RLS policies, and server-side authorization
+  must enforce access.
+- Service-role or secret keys must never be exposed to browser code,
+  committed to Git, or included in `NEXT_PUBLIC_*` variables.
+- Keep payment secrets, webhook signing secrets, Turnstile secrets,
+  email API keys, and e-sign API keys server-side.
+- Verify webhook signatures server-side before accepting payment
+  status changes. Never treat a browser redirect as proof of payment.
+
+### Configuration status and limitations
+- `.env.example` contains placeholders only; it does not establish
+  working credentials or create cloud resources.
+- The current template documents intended configuration. App-specific
+  variable usage will be wired in when each integration is implemented.
+- Supabase project creation, authentication, schema, migrations, RLS
+  policies, storage policies, and provider selection remain separate
+  implementation steps.
+- Before production launch, review environment scopes, redirect URLs,
+  secret rotation, access policies, backups, and recovery procedures.

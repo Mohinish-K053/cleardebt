@@ -113,3 +113,18 @@ Status: implementation complete; final staged review pending.
 - Verification passed: lint, TypeScript checks, production builds for both apps, and `git diff --check`.
 - Security/dependency note: the development dependency audit findings and `unrs-resolver` install-script warning remain unresolved; no forced dependency downgrade or script approval was performed.
 - Next: inspect the staged diff, then commit and push S1 after review.
+
+## S2A — Supabase Environment and Configuration Design
+
+Status: configuration template and documentation changes prepared.
+
+- Clarified that the root `.env.example` is a reference template, not
+  an automatically loaded Next.js environment file.
+- Documented app-specific local environment files for `apps/web` and
+  `apps/crm`, plus separate Vercel environment scopes.
+- Documented development/production Supabase separation and public
+  publishable-key versus server-only secret boundaries.
+- No credentials, cloud resources, application code, database schema,
+  migrations, or dependencies were changed in this checkpoint.
+- Remaining: inspect the diff, run repository hygiene checks, then
+  obtain review approval before committing and pushing S2A.
