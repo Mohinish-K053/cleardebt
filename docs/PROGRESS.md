@@ -128,3 +128,12 @@ Status: configuration template and documentation changes prepared.
   migrations, or dependencies were changed in this checkpoint.
 - Remaining: inspect the diff, run repository hygiene checks, then
   obtain review approval before committing and pushing S2A.
+
+## S2B — Supabase CLI setup
+
+- Status: CLI installed locally as a root development dependency.
+- Version: `supabase@2.121.0`; verified with `npx supabase --version`.
+- Windows x64 CLI binary is installed under the Supabase package dependency tree.
+- Added `supabase/.temp/` to `.gitignore` to keep generated CLI state out of Git.
+- Outstanding dependency warnings: `npm audit` reports five high-severity findings; `unrs-resolver@1.12.2` has an install script not yet approved. No forced audit fix or install-script approval was applied.
+- Not yet started: local Supabase initialization, hosted project linking, database schema, migrations, authentication, and RLS.

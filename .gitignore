@@ -44,3 +44,6 @@ Thumbs.db
 # Test / generated artifacts
 playwright-report/
 test-results/
+
+# Supabase CLI local temporary state
+/supabase/.temp/
