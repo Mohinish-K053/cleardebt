@@ -1,0 +1,1 @@
+select to_regclass('public.staff_profiles') as staff_profiles_table;

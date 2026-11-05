@@ -1,0 +1,383 @@
+
+import { createClient } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+
+const TERMS_VERSION = "v1";
+const WHATSAPP_VERSION = "v1";
+
+const TERMS_TEXT =
+  "I have read and agree to the Terms of Service and acknowledge the Privacy Policy. *";
+
+const WHATSAPP_TEXT =
+  "I expressly consent to Clear DebtWay contacting me on WhatsApp at the number provided for service-related communication and promotional/marketing messages. I understand that this consent is required for this registration flow. *";
+
+const MAX_BODY_BYTES = 20_000;
+
+type RegistrationBody = {
+  fullName?: unknown;
+  mobile?: unknown;
+  email?: unknown;
+  address?: unknown;
+  sameWhatsApp?: unknown;
+  whatsApp?: unknown;
+  preferredLanguage?: unknown;
+  employmentStatus?: unknown;
+  employmentDetails?: unknown;
+  creditCardDebt?: unknown;
+  personalLoanDebt?: unknown;
+  debtType?: unknown;
+  issueDetails?: unknown;
+  harassmentCalls?: unknown;
+  severity?: unknown;
+  harassmentDetails?: unknown;
+  priority?: unknown;
+  legalConsent?: unknown;
+  whatsappConsent?: unknown;
+  turnstileToken?: unknown;
+  utm_source?: unknown;
+  utm_medium?: unknown;
+  utm_campaign?: unknown;
+  utm_term?: unknown;
+  utm_content?: unknown;
+  gclid?: unknown;
+  fbclid?: unknown;
+  detectedLanguage?: unknown;
+};
+
+function isText(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+function cleanText(value: unknown): string | null {
+  if (!isText(value)) return null;
+  const trimmed = value.trim();
+  return trimmed.length ? trimmed : null;
+}
+
+function optionalText(value: unknown, maxLength: number): string | null {
+  const text = cleanText(value);
+  if (text === null) return null;
+  return text.length <= maxLength ? text : null;
+}
+
+function isValidMobile(value: unknown): value is string {
+  return isText(value) && /^[6-9]\d{9}$/.test(value.trim());
+}
+
+function isValidEmail(value: unknown): value is string {
+  return (
+    isText(value) &&
+    value.trim().length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
+  );
+}
+
+function isAmount(value: unknown): value is number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return false;
+  return value >= 0 && value <= 1_000_000_000_000;
+}
+
+function getChannel(body: RegistrationBody, referrer: string | null): string {
+  const source = cleanText(body.utm_source)?.toLowerCase();
+  if (source === "google" || cleanText(body.gclid)) return "google_ads";
+  if (source === "facebook" || source === "instagram" || cleanText(body.fbclid)) {
+    return "meta_ads";
+  }
+
+  if (source) {
+    if (["organic", "search"].includes(source)) return "search";
+    if (["social", "social_media"].includes(source)) return "social";
+    if (["referral", "partner"].includes(source)) return "referral";
+    return "referral";
+  }
+
+  if (referrer) {
+    try {
+      const referrerHost = new URL(referrer).hostname.toLowerCase();
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+      const siteHost = siteUrl ? new URL(siteUrl).hostname.toLowerCase() : null;
+
+      if (siteHost && referrerHost === siteHost) return "direct";
+      if (/google\./.test(referrerHost)) return "google_ads";
+      if (/facebook\.com|instagram\.com/.test(referrerHost)) return "meta_ads";
+      return "referral";
+    } catch {
+      return "direct";
+    }
+  }
+
+  return "direct";
+}
+
+async function verifyTurnstile(token: string, ip: string | null) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) {
+    throw new Error("TURNSTILE_NOT_CONFIGURED");
+  }
+
+  const form = new URLSearchParams({
+    secret,
+    response: token,
+  });
+
+  if (ip) form.set("remoteip", ip);
+
+  const response = await fetch(
+    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+    {
+      method: "POST",
+      body: form,
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    },
+  );
+
+  if (!response.ok) return false;
+
+  const result: { success?: boolean; hostname?: string } = await response.json();
+  if (!result.success) return false;
+
+  const allowedHosts = new Set(["localhost", "127.0.0.1"]);
+  const hostname = result.hostname?.toLowerCase();
+
+  return Boolean(hostname && allowedHosts.has(hostname));
+}
+
+export async function POST(request: Request) {
+  try {
+    const contentLength = Number(request.headers.get("content-length") ?? "0");
+    if (contentLength > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "Request is too large." }, { status: 413 });
+    }
+
+    const contentType = request.headers.get("content-type") ?? "";
+    if (!contentType.toLowerCase().includes("application/json")) {
+      return NextResponse.json(
+        { error: "Expected a JSON request." },
+        { status: 400 },
+      );
+    }
+
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "Request is too large." }, { status: 413 });
+    }
+
+    let body: RegistrationBody;
+    try {
+      body = JSON.parse(rawBody) as RegistrationBody;
+    } catch {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    }
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    }
+
+    const fullName = cleanText(body.fullName);
+    const mobile = cleanText(body.mobile);
+    const email = cleanText(body.email)?.toLowerCase() ?? null;
+    const address = cleanText(body.address);
+    const preferredLanguage = cleanText(body.preferredLanguage);
+    const employmentStatus = cleanText(body.employmentStatus);
+    const debtType = cleanText(body.debtType);
+    const issueDetails = cleanText(body.issueDetails);
+    const harassmentCalls = cleanText(body.harassmentCalls);
+    const severity = cleanText(body.severity);
+    const priority = cleanText(body.priority);
+
+    if (
+      !fullName ||
+      fullName.length > 120 ||
+      !isValidMobile(mobile) ||
+      !isValidEmail(email) ||
+      !address ||
+      address.length > 500 ||
+      !["en", "hi", "mr"].includes(preferredLanguage ?? "") ||
+      !["salaried", "self-employed", "unemployed", "retired", "other"].includes(
+        employmentStatus ?? "",
+      ) ||
+      !["personal-loan", "credit-card", "both", "other"].includes(debtType ?? "") ||
+      !issueDetails ||
+      issueDetails.length > 3000 ||
+      !["yes", "no", "sometimes"].includes(harassmentCalls ?? "") ||
+      !["low", "medium", "high"].includes(severity ?? "") ||
+      !["priority", "free"].includes(priority ?? "")
+    ) {
+      return NextResponse.json(
+        { error: "Please check the required fields and try again." },
+        { status: 400 },
+      );
+    }
+
+    if (
+      !isAmount(body.creditCardDebt) ||
+      !isAmount(body.personalLoanDebt)
+    ) {
+      return NextResponse.json(
+        { error: "Please enter valid debt amounts." },
+        { status: 400 },
+      );
+    }
+
+    const employmentDetails = optionalText(body.employmentDetails, 200);
+    const harassmentDetails = optionalText(body.harassmentDetails, 2000);
+
+    if (
+      (body.employmentDetails != null &&
+        body.employmentDetails !== "" &&
+        employmentDetails === null) ||
+      (body.harassmentDetails != null &&
+        body.harassmentDetails !== "" &&
+        harassmentDetails === null)
+    ) {
+      return NextResponse.json(
+        { error: "One or more optional fields are too long." },
+        { status: 400 },
+      );
+    }
+
+    const sameWhatsApp = body.sameWhatsApp === true;
+    const whatsApp = sameWhatsApp ? mobile : cleanText(body.whatsApp);
+
+    if (!isValidMobile(whatsApp)) {
+      return NextResponse.json(
+        { error: "Please enter a valid WhatsApp number." },
+        { status: 400 },
+      );
+    }
+
+    if (body.legalConsent !== true || body.whatsappConsent !== true) {
+      return NextResponse.json(
+        { error: "Both required consent boxes must be checked." },
+        { status: 400 },
+      );
+    }
+
+    const token = cleanText(body.turnstileToken);
+    if (!token || token.length > 2048) {
+      return NextResponse.json(
+        { error: "Please complete the security check and try again." },
+        { status: 403 },
+      );
+    }
+
+    const forwardedFor = request.headers.get("x-forwarded-for");
+    const ip = forwardedFor?.split(",")[0]?.trim() || null;
+
+    let turnstileValid = false;
+    try {
+      turnstileValid = await verifyTurnstile(token, ip);
+    } catch (error) {
+      if (error instanceof Error && error.message === "TURNSTILE_NOT_CONFIGURED") {
+        console.error("Registration blocked: Turnstile secret is not configured.");
+        return NextResponse.json(
+          { error: "Registration is temporarily unavailable." },
+          { status: 500 },
+        );
+      }
+      console.error("Turnstile verification service unavailable.");
+      return NextResponse.json(
+        { error: "Security verification is temporarily unavailable. Please try again." },
+        { status: 503 },
+      );
+    }
+
+    if (!turnstileValid) {
+      return NextResponse.json(
+        { error: "Security verification failed. Please try again." },
+        { status: 403 },
+      );
+    }
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!supabaseUrl || !serviceRoleKey) {
+      console.error("Registration blocked: Supabase server configuration is missing.");
+      return NextResponse.json(
+        { error: "Registration is temporarily unavailable." },
+        { status: 500 },
+      );
+    }
+
+    const supabase = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+
+    const url = new URL(request.url);
+    const referrer = request.headers.get("referer");
+    const safeReferrer =
+      referrer && referrer.length <= 2000 ? referrer : null;
+    const landingPage = url.origin + "/register";
+    const userAgent = request.headers.get("user-agent") ?? "";
+    const deviceType = userAgent.length > 100 ? userAgent.slice(0, 100) : userAgent;
+
+    const rpcArgs = {
+      p_full_name: fullName,
+      p_mobile: mobile,
+      p_email: email,
+      p_address: address,
+      p_whatsapp_number: whatsApp,
+      p_preferred_language: preferredLanguage,
+      p_employment_status: employmentStatus,
+      p_employment_details: employmentDetails,
+      p_credit_card_debt_amount: body.creditCardDebt,
+      p_personal_loan_amount: body.personalLoanDebt,
+      p_debt_type: debtType,
+      p_issue_details: issueDetails,
+      p_collection_call_frequency: harassmentCalls,
+      p_concern_severity: severity,
+      p_collection_call_details: harassmentDetails,
+      p_priority_choice: priority,
+      p_utm_source: optionalText(body.utm_source, 500),
+      p_utm_medium: optionalText(body.utm_medium, 500),
+      p_utm_campaign: optionalText(body.utm_campaign, 500),
+      p_utm_term: optionalText(body.utm_term, 500),
+      p_utm_content: optionalText(body.utm_content, 500),
+      p_gclid: optionalText(body.gclid, 1000),
+      p_fbclid: optionalText(body.fbclid, 1000),
+      p_referrer_url: safeReferrer,
+      p_landing_page: landingPage,
+      p_device_type: deviceType,
+      p_detected_language: optionalText(body.detectedLanguage, 2),
+      p_channel: getChannel(body, safeReferrer),
+      p_terms_wording_version: TERMS_VERSION,
+      p_terms_wording_text: TERMS_TEXT,
+      p_whatsapp_wording_version: WHATSAPP_VERSION,
+      p_whatsapp_wording_text: WHATSAPP_TEXT,
+    };
+
+    const { data: leadId, error } = await supabase.rpc(
+      "register_lead_with_consents",
+      rpcArgs,
+    );
+
+    if (error || typeof leadId !== "string") {
+      console.error("Registration database operation failed.", {
+        code: error?.code,
+      });
+      return NextResponse.json(
+        { error: "We could not complete your registration. Please try again." },
+        { status: 500 },
+      );
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Your registration has been received.",
+        reference: leadId,
+      },
+      { status: 201 },
+    );
+  } catch {
+    console.error("Unexpected registration API error.");
+    return NextResponse.json(
+      { error: "Something went wrong. Please try again." },
+      { status: 500 },
+    );
+  }
+}

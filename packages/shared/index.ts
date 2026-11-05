@@ -1,4 +1,4 @@
-export const BRAND_NAME = "ClearDebt";
+export const BRAND_NAME = "Clear DebtWay";
 
 export const BRAND_DESCRIPTION =
   "Debt advisory and settlement support.";
